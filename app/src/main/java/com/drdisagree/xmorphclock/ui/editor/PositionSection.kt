@@ -1,3 +1,4 @@
+
 package com.drdisagree.xmorphclock.ui.editor
 
 import androidx.compose.runtime.Composable
@@ -15,7 +16,7 @@ fun PositionSection(state: EditorUiState, id: String, viewModel: EditorViewModel
     val x = placement.x
     val y = placement.y
     val rangeX = spanOf(measured.x - box.left, measured.x + 1f - box.right)
-    val rangeY = spanOf(measured.y - box.top, measured.y + target.maxBottom - box.bottom)
+    val rangeY = spanOf(measured.y - box.top - target.maxTop, measured.y + target.maxBottom - box.bottom)
     EditorBlock(stringResource(R.string.label_position_x), trailing = {
         ValueField(percentLabel(x, rangeX), percentText(x, rangeX)) { viewModel.setPositionX(id, valueAt(it, rangeX)) }
     }) {
