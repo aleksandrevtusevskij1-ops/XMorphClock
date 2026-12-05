@@ -169,8 +169,8 @@ fun EditorCanvas(
                 val clockWidth = clock?.width?.toFloat()?.takeIf { it > 0f }
                 val rect = if (id == null || clockWidth == null) null else rectOf(visibleOf(clock, insetPx, topPx), id) ?: rectOf(boxesOf(clock, insetPx, topPx), id)
                 currentBounds(
+                    if (clock == null || rect == null || id == null || clockWidth == null) null
                     else TargetBounds(id, clock.face, rect.bounds(insetPx, topPx, clockWidth), (heightPx - insetPx - topPx) / clockWidth, topPx / clockWidth)
-                    else TargetBounds(id, clock.face, rect.bounds(insetPx, topPx, clockWidth), (heightPx - insetPx - topPx) / clockWidth)
                 )
             }
         }
@@ -201,7 +201,8 @@ fun EditorCanvas(
             modifier = Modifier.clockFrame(geometry) { large },
             update = { clock ->
                 if (clock.face != face) clock.editFace(face)
-                clock.data = data(clock.parent as? android.view.ViewGroup)?.clipChildren = false
+                (clock.parent as? android.view.ViewGroup)?.clipChildren = false
+                clock.data = data
                 clock.setLargeProgress(large)
                 clock.setSleepProgress(sleep)
                 clock.setAodProgress(sleep)
