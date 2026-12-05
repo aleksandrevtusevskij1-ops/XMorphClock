@@ -169,7 +169,7 @@ fun EditorCanvas(
                 val clockWidth = clock?.width?.toFloat()?.takeIf { it > 0f }
                 val rect = if (id == null || clockWidth == null) null else rectOf(visibleOf(clock, insetPx, topPx), id) ?: rectOf(boxesOf(clock, insetPx, topPx), id)
                 currentBounds(
-                    if (clock == null || rect == null || id == null || clockWidth == null) null
+                    else TargetBounds(id, clock.face, rect.bounds(insetPx, topPx, clockWidth), (heightPx - insetPx - topPx) / clockWidth, topPx / clockWidth)
                     else TargetBounds(id, clock.face, rect.bounds(insetPx, topPx, clockWidth), (heightPx - insetPx - topPx) / clockWidth)
                 )
             }
@@ -201,7 +201,7 @@ fun EditorCanvas(
             modifier = Modifier.clockFrame(geometry) { large },
             update = { clock ->
                 if (clock.face != face) clock.editFace(face)
-                clock.data = data
+                clock.data = data(clock.parent as? android.view.ViewGroup)?.clipChildren = false
                 clock.setLargeProgress(large)
                 clock.setSleepProgress(sleep)
                 clock.setAodProgress(sleep)
@@ -328,7 +328,7 @@ fun EditorCanvas(
                                     val rawX = total.x + result.dx * clockWidth
                                     val clampedX = if (start.width() <= clockWidth) rawX.coerceIn(insetPx - start.left, insetPx + clockWidth - start.right) else rawX
                                     val rawY = total.y + result.dy * clockWidth
-                                    val clampedY = if (start.height() <= heightPx - insetPx - topPx) rawY.coerceIn(topPx - start.top, heightPx - insetPx - start.bottom) else rawY.coerceAtLeast(topPx - start.top)
+                                    val clampedY = if (start.height() <= heightPx - insetPx - topPx) rawY.coerceIn(-start.top, heightPx - insetPx - start.bottom) else rawY.coerceAtLeast(-start.top)
                                     val next = Offset(clampedX, clampedY)
                                     val step = next - applied
                                     applied = next
