@@ -106,10 +106,10 @@ internal class GlassRenderer {
         const val MASK_ORIGIN = "maskOrigin"
         const val MASK_SCALE = "maskScale"
         const val MASK_RANGE = "maskRange"
-        const val REFRACTION_RATIO = 0.18f
-        const val REFRACTION_DEPTH = 1.2f
-        const val DISPERSION_AMOUNT = 0.06f
-        const val RIM_AMOUNT = 1f
+        const val REFRACTION_RATIO = 0.16f
+        const val REFRACTION_DEPTH = 1.35f
+        const val DISPERSION_AMOUNT = 0.035f
+        const val RIM_AMOUNT = 0.92f
         const val MASK_BLUR = 0.3f
         const val MASK_RAMP = 1.7f
         const val MASK_PADDING = 8
@@ -192,13 +192,23 @@ internal class GlassRenderer {
             color.rgb = clamp(mix(half3(luma), color.rgb, half(saturation)), 0.0, 1.0);
             color.rgb = mix(color.rgb, half3(dim.rgb), half(dim.a));
 
-            float rimBand = smoothstep(-2.5, 0.0, d);
-            float light = clamp(dot(normal, normalize(float2(-0.5, -0.85))), 0.0, 1.0);
-            float shade = clamp(dot(normal, normalize(float2(0.5, 0.85))), 0.0, 1.0);
-            color.rgb += half3(rim * rimBand * (0.18 + 0.5 * light));
-            color.rgb += half3(rim * bend * 0.12 * light);
-            color.rgb -= half3(rim * bend * 0.06 * shade);
-            color.rgb += half3(0.03);
+            // ColorOS 17-inspired optical glass: restrained chromatic split,
+            // a broad soft bevel, cool specular glints and a darker lower rim.
+            float rimBand = smoothstep(-3.4, 0.15, d);
+            float light = clamp(dot(normal, normalize(float2(-0.58, -0.82))), 0.0, 1.0);
+            float shade = clamp(dot(normal, normalize(float2(0.48, 0.88))), 0.0, 1.0);
+            float fresnel = pow(1.0 - clamp(abs(normal.y) * 0.72 + abs(normal.x) * 0.28, 0.0, 1.0), 2.0);
+            float topGlint = smoothstep(0.72, 0.98, light) * rimBand;
+            float lowerRim = smoothstep(0.15, 0.95, shade) * rimBand;
+
+            // Low-opacity neutral body keeps wallpaper color visible through glass.
+            color.rgb = mix(color.rgb, color.rgb * half3(0.96, 0.98, 1.02), half(0.10 + 0.12 * bend));
+            color.rgb += half3(rim * rimBand * (0.10 + 0.34 * light));
+            color.rgb += half3(0.12, 0.17, 0.22) * half(rim * topGlint * 0.22);
+            color.rgb += half3(0.18, 0.22, 0.26) * half(rim * fresnel * 0.12);
+            color.rgb += half3(rim * bend * 0.08 * light);
+            color.rgb -= half3(rim * lowerRim * 0.10 * shade);
+            color.rgb += half3(0.012);
             return color;
         }
     """
